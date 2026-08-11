@@ -253,6 +253,97 @@
 </head>
 
 <body>
+  <div id="login-screen" style="
+  position:fixed;
+  inset:0;
+  background:#0b0b0b;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:9999;
+  padding:20px;
+">
+
+  <div style="
+    width:100%;
+    max-width:400px;
+    background:#151515;
+    border:1px solid #292929;
+    border-radius:15px;
+    padding:30px;
+  ">
+
+    <h1 style="
+      color:#d4af37;
+      margin-bottom:10px;
+    ">
+      👑 Ofertas Premium
+    </h1>
+
+    <p style="
+      color:#999;
+      margin-bottom:25px;
+    ">
+      Panel de administración
+    </p>
+
+    <input
+      id="admin-email"
+      type="email"
+      placeholder="Correo electrónico"
+      style="
+        width:100%;
+        padding:13px;
+        margin-bottom:12px;
+        background:#222;
+        border:1px solid #333;
+        border-radius:7px;
+        color:white;
+      "
+    >
+
+    <input
+      id="admin-password"
+      type="password"
+      placeholder="Contraseña"
+      style="
+        width:100%;
+        padding:13px;
+        margin-bottom:15px;
+        background:#222;
+        border:1px solid #333;
+        border-radius:7px;
+        color:white;
+      "
+    >
+
+    <button
+      id="login-button"
+      style="
+        width:100%;
+        padding:13px;
+        background:#d4af37;
+        border:0;
+        border-radius:7px;
+        font-weight:bold;
+        cursor:pointer;
+      "
+    >
+      Entrar al panel
+    </button>
+
+    <p
+      id="login-message"
+      style="
+        color:#ff7777;
+        margin-top:15px;
+        font-size:14px;
+      "
+    ></p>
+
+  </div>
+
+  </div>
 
 <div class="layout">
 
@@ -488,6 +579,101 @@
   </main>
 
 </div>
+<script>
+  const loginScreen = document.getElementById("login-screen");
+  const loginButton = document.getElementById("login-button");
+  const loginMessage = document.getElementById("login-message");
 
+  async function checkAdminSession() {
+    const {
+      data: { session }
+    } = await supabaseClient.auth.getSession();
+
+    if (!session) {
+      loginScreen.style.display = "flex";
+      return;
+    }
+
+    const { data: profile, error } = await supabaseClient
+      .from("profiles")
+      .select("role")
+      .eq("id", session.user.id)
+      .single();
+
+    if (error || !profile || profile.role !== "admin") {
+      await supabaseClient.auth.signOut();
+      loginScreen.style.display = "flex";
+      loginMessage.textContent = "No tienes permisos de administrador.";
+      return;
+    }
+
+    loginScreen.style.display = "none";
+  }
+
+  loginButton.addEventListener("click", async () => {
+    loginMessage.textContent = "";
+
+    const email = document
+      .getElementById("admin-email")
+      .value
+      .trim();
+
+    const password = document
+      .getElementById("admin-password")
+      .value;
+
+    if (!email || !password) {
+      loginMessage.textContent =
+        "Escribe tu correo y contraseña.";
+      return;
+    }
+
+    loginButton.disabled = true;
+    loginButton.textContent = "Entrando...";
+
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+    if (error) {
+      loginMessage.textContent =
+        "Correo o contraseña incorrectos.";
+      loginButton.disabled = false;
+      loginButton.textContent = "Entrar al panel";
+      return;
+    }
+
+    const { data: profile, error: profileError } =
+      await supabaseClient
+        .from("profiles")
+        .select("role")
+        .eq("id", data.user.id)
+        .single();
+
+    if (
+      profileError ||
+      !profile ||
+      profile.role !== "admin"
+    ) {
+      await supabaseClient.auth.signOut();
+
+      loginMessage.textContent =
+        "Tu cuenta no tiene permisos de administrador.";
+
+      loginButton.disabled = false;
+      loginButton.textContent = "Entrar al panel";
+      return;
+    }
+
+    loginScreen.style.display = "none";
+
+    loginButton.disabled = false;
+    loginButton.textContent = "Entrar al panel";
+  });
+
+  checkAdminSession();
+</script>
 </body>
   </html>
