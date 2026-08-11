@@ -8,7 +8,11 @@
     content="width=device-width, initial-scale=1.0"
   >
 
-  <title>Panel Admin — Ofertas Premium</title>
+  <title>Panel Admin | Ofertas Premium</title>
+
+  <!-- Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
 
   <style>
     * {
@@ -17,226 +21,524 @@
       padding: 0;
     }
 
+    :root {
+      --bg: #090909;
+      --panel: #111111;
+      --panel-2: #171717;
+      --border: #292929;
+      --text: #ffffff;
+      --muted: #999999;
+      --gold: #d4af37;
+      --danger: #e05252;
+      --success: #4caf7d;
+    }
+
     body {
-      font-family: Arial, Helvetica, sans-serif;
-      background: #0b0b0b;
+      font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    /* =========================
+       LOGIN
+    ========================= */
+
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 30px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .4);
+    }
+
+    .login-logo {
+      color: var(--gold);
+      font-size: 25px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .login-subtitle {
+      color: var(--muted);
+      margin-bottom: 25px;
+    }
+
+    .field {
+      margin-bottom: 15px;
+    }
+
+    .field label {
+      display: block;
+      color: #ccc;
+      font-size: 14px;
+      margin-bottom: 7px;
+    }
+
+    .field input,
+    .field textarea,
+    .field select {
+      width: 100%;
+      background: #202020;
+      border: 1px solid #353535;
       color: #fff;
+      border-radius: 8px;
+      padding: 12px;
+      outline: none;
+    }
+
+    .field textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .field input:focus,
+    .field textarea:focus,
+    .field select:focus {
+      border-color: var(--gold);
+    }
+
+    .login-button {
+      width: 100%;
+      border: 0;
+      border-radius: 8px;
+      padding: 13px;
+      background: var(--gold);
+      color: #000;
+      font-weight: 800;
+      margin-top: 5px;
+    }
+
+    .message {
+      margin-top: 14px;
+      font-size: 14px;
+      min-height: 20px;
+    }
+
+    .message.error {
+      color: #ff7777;
+    }
+
+    .message.success {
+      color: #72d29c;
+    }
+
+    /* =========================
+       APP
+    ========================= */
+
+    #app {
+      display: none;
+      min-height: 100vh;
     }
 
     .layout {
       min-height: 100vh;
-      display: flex;
     }
 
-    /* SIDEBAR */
+    /* =========================
+       SIDEBAR
+    ========================= */
 
     .sidebar {
-      width: 250px;
-      background: #111;
-      border-right: 1px solid #292929;
-      padding: 25px 15px;
       position: fixed;
       left: 0;
       top: 0;
       bottom: 0;
+      width: 250px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 22px 14px;
+      overflow-y: auto;
+      z-index: 100;
     }
 
     .brand {
-      color: #d4af37;
-      font-size: 21px;
+      color: var(--gold);
+      font-size: 20px;
       font-weight: 800;
-      padding: 0 12px 30px;
+      padding: 5px 12px 25px;
     }
 
     .menu {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
-    .menu button {
+    .menu-button {
       width: 100%;
-      background: transparent;
-      color: #ccc;
       border: 0;
+      background: transparent;
+      color: #c7c7c7;
       text-align: left;
-      padding: 13px 12px;
+      padding: 12px;
       border-radius: 8px;
-      cursor: pointer;
-      font-size: 15px;
+      transition: .15s;
     }
 
-    .menu button:hover,
-    .menu button.active {
+    .menu-button:hover,
+    .menu-button.active {
       background: #222;
-      color: #d4af37;
+      color: var(--gold);
     }
 
-    /* MAIN */
+    .logout-button {
+      margin-top: 20px;
+      color: #ff7777;
+    }
+
+    /* =========================
+       MAIN
+    ========================= */
 
     .main {
       margin-left: 250px;
-      width: calc(100% - 250px);
       min-height: 100vh;
     }
 
     .topbar {
       height: 70px;
-      background: #111;
-      border-bottom: 1px solid #292929;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding: 0 30px;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 0 28px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
     }
 
     .topbar h1 {
       font-size: 21px;
     }
 
-    .admin-user {
-      color: #aaa;
-      font-size: 14px;
+    .admin-email {
+      color: var(--muted);
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 45%;
     }
 
     .content {
-      padding: 30px;
+      padding: 28px;
     }
 
-    /* DASHBOARD */
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    /* =========================
+       DASHBOARD
+    ========================= */
 
     .cards {
       display: grid;
       grid-template-columns:
         repeat(auto-fit, minmax(190px, 1fr));
       gap: 18px;
-      margin-bottom: 30px;
-    }
-
-    .card {
-      background: #151515;
-      border: 1px solid #292929;
-      border-radius: 12px;
-      padding: 22px;
-    }
-
-    .card-title {
-      color: #999;
-      font-size: 14px;
-      margin-bottom: 12px;
-    }
-
-    .card-value {
-      color: #d4af37;
-      font-size: 30px;
-      font-weight: bold;
-    }
-
-    /* SECTIONS */
-
-    .section {
-      background: #151515;
-      border: 1px solid #292929;
-      border-radius: 12px;
-      padding: 22px;
       margin-bottom: 25px;
     }
 
-    .section-header {
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 21px;
+    }
+
+    .card-label {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .card-value {
+      color: var(--gold);
+      font-size: 30px;
+      font-weight: 800;
+    }
+
+    /* =========================
+       PANELS
+    ========================= */
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      margin-bottom: 22px;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 19px 20px;
+      border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 15px;
-      margin-bottom: 20px;
+      flex-wrap: wrap;
     }
 
-    .section-header h2 {
-      font-size: 20px;
+    .panel-header h2 {
+      font-size: 19px;
     }
+
+    .panel-body {
+      padding: 20px;
+    }
+
+    /* =========================
+       BUTTONS
+    ========================= */
 
     .button {
-      background: #d4af37;
-      color: #000;
       border: 0;
       border-radius: 7px;
-      padding: 10px 15px;
-      font-weight: bold;
-      cursor: pointer;
+      padding: 10px 14px;
+      font-weight: 700;
     }
 
-    .button:hover {
-      opacity: .9;
+    .button-primary {
+      background: var(--gold);
+      color: #000;
     }
 
-    /* TABLE */
+    .button-secondary {
+      background: #292929;
+      color: #fff;
+    }
 
-    .table-container {
+    .button-danger {
+      background: #4a2020;
+      color: #ff9a9a;
+    }
+
+    .button-success {
+      background: #1c3c2d;
+      color: #8ce2b1;
+    }
+
+    .button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    /* =========================
+       TOOLBAR
+    ========================= */
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .search {
+      flex: 1;
+      min-width: 200px;
+      background: #202020;
+      border: 1px solid #353535;
+      color: #fff;
+      border-radius: 8px;
+      padding: 11px 13px;
+      outline: none;
+    }
+
+    /* =========================
+       TABLE
+    ========================= */
+
+    .table-wrap {
       overflow-x: auto;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
+      min-width: 650px;
     }
 
     th,
     td {
-      padding: 13px;
+      padding: 13px 12px;
+      border-bottom: 1px solid var(--border);
       text-align: left;
-      border-bottom: 1px solid #292929;
+      font-size: 14px;
     }
 
     th {
-      color: #999;
-      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
     }
 
     td {
       color: #ddd;
-      font-size: 14px;
     }
 
     .status {
       display: inline-block;
-      padding: 5px 9px;
       border-radius: 20px;
+      padding: 5px 9px;
       background: #242424;
-      color: #d4af37;
+      color: var(--gold);
       font-size: 12px;
     }
 
-    /* MOBILE */
+    .actions {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
 
-    @media (max-width: 800px) {
+    /* =========================
+       PRODUCT FORM
+    ========================= */
+
+    #product-form {
+      display: none;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+      gap: 15px;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #ccc;
+      margin-top: 10px;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================
+       EMPTY / LOADING
+    ========================= */
+
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 35px 15px;
+    }
+
+    .loading {
+      color: var(--gold);
+      padding: 20px 0;
+    }
+
+    /* =========================
+       TOAST
+    ========================= */
+
+    #toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 99999;
+      display: none;
+      max-width: 350px;
+      background: #202020;
+      border: 1px solid var(--border);
+      color: #fff;
+      border-radius: 9px;
+      padding: 13px 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.4);
+    }
+
+    #toast.success {
+      border-color: #315d47;
+    }
+
+    #toast.error {
+      border-color: #673737;
+    }
+
+    /* =========================
+       MOBILE
+    ========================= */
+
+    @media (max-width: 850px) {
 
       .sidebar {
         width: 70px;
-        padding: 20px 8px;
+        padding: 18px 8px;
       }
 
       .brand {
         font-size: 0;
         text-align: center;
+        padding-left: 0;
+        padding-right: 0;
       }
 
       .brand::after {
         content: "OP";
         font-size: 18px;
-        color: #d4af37;
       }
 
-      .menu button {
-        font-size: 0;
+      .menu-button {
         text-align: center;
+        font-size: 0;
+        padding: 12px 5px;
       }
 
-      .menu button::first-letter {
+      .menu-button::first-letter {
         font-size: 20px;
       }
 
       .main {
         margin-left: 70px;
-        width: calc(100% - 70px);
       }
 
       .topbar {
@@ -247,433 +549,501 @@
         padding: 15px;
       }
     }
+
+    @media (max-width: 600px) {
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .full {
+        grid-column: auto;
+      }
+
+      .admin-email {
+        display: none;
+      }
+
+      .topbar h1 {
+        font-size: 18px;
+      }
+    }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase.js"></script>
 </head>
 
 <body>
-  <div id="login-screen" style="
-  position:fixed;
-  inset:0;
-  background:#0b0b0b;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  z-index:9999;
-  padding:20px;
-">
 
-  <div style="
-    width:100%;
-    max-width:400px;
-    background:#151515;
-    border:1px solid #292929;
-    border-radius:15px;
-    padding:30px;
-  ">
+  <!-- =====================================================
+       LOGIN
+  ====================================================== -->
 
-    <h1 style="
-      color:#d4af37;
-      margin-bottom:10px;
-    ">
-      👑 Ofertas Premium
-    </h1>
+  <div id="login-screen">
 
-    <p style="
-      color:#999;
-      margin-bottom:25px;
-    ">
-      Panel de administración
-    </p>
+    <div class="login-box">
 
-    <input
-      id="admin-email"
-      type="email"
-      placeholder="Correo electrónico"
-      style="
-        width:100%;
-        padding:13px;
-        margin-bottom:12px;
-        background:#222;
-        border:1px solid #333;
-        border-radius:7px;
-        color:white;
-      "
-    >
-
-    <input
-      id="admin-password"
-      type="password"
-      placeholder="Contraseña"
-      style="
-        width:100%;
-        padding:13px;
-        margin-bottom:15px;
-        background:#222;
-        border:1px solid #333;
-        border-radius:7px;
-        color:white;
-      "
-    >
-
-    <button
-      id="login-button"
-      style="
-        width:100%;
-        padding:13px;
-        background:#d4af37;
-        border:0;
-        border-radius:7px;
-        font-weight:bold;
-        cursor:pointer;
-      "
-    >
-      Entrar al panel
-    </button>
-
-    <p
-      id="login-message"
-      style="
-        color:#ff7777;
-        margin-top:15px;
-        font-size:14px;
-      "
-    ></p>
-
-  </div>
-
-  </div>
-
-<div class="layout">
-
-  <!-- SIDEBAR -->
-
-  <aside class="sidebar">
-
-    <div class="brand">
-      OFERTAS PREMIUM
-    </div>
-
-    <nav class="menu">
-
-      <button class="active">
-        📊 Dashboard
-      </button>
-
-      <button>
-        📦 Productos
-      </button>
-
-      <button>
-        🏷️ Categorías
-      </button>
-
-      <button>
-        🛒 Pedidos
-      </button>
-
-      <button>
-        👤 Clientes
-      </button>
-
-      <button>
-        🚚 Envíos
-      </button>
-
-      <button>
-        🎟️ Promociones
-      </button>
-
-      <button>
-        ⭐ Reseñas
-      </button>
-
-      <button>
-        📈 Estadísticas
-      </button>
-
-      <button>
-        ⚙️ Configuración
-      </button>
-
-    </nav>
-
-  </aside>
-
-
-  <!-- MAIN -->
-
-  <main class="main">
-
-    <header class="topbar">
-
-      <h1>
-        Dashboard
-      </h1>
-
-      <div class="admin-user">
-        👑 Administrador
+      <div class="login-logo">
+        OFERTAS PREMIUM
       </div>
 
-    </header>
+      <div class="login-subtitle">
+        Panel de administración
+      </div>
 
+      <div class="field">
+        <label for="login-email">
+          Correo electrónico
+        </label>
 
-    <div class="content">
+        <input
+          id="login-email"
+          type="email"
+          autocomplete="username"
+          placeholder="Tu correo"
+        >
+      </div>
 
-      <!-- CARDS -->
+      <div class="field">
+        <label for="login-password">
+          Contraseña
+        </label>
 
-      <section class="cards">
+        <input
+          id="login-password"
+          type="password"
+          autocomplete="current-password"
+          placeholder="Tu contraseña"
+        >
+      </div>
 
-        <div class="card">
+      <button
+        id="login-button"
+        class="login-button"
+        type="button"
+      >
+        Entrar al panel
+      </button>
 
-          <div class="card-title">
-            Ventas
-          </div>
-
-          <div class="card-value">
-            $0
-          </div>
-
-        </div>
-
-
-        <div class="card">
-
-          <div class="card-title">
-            Pedidos
-          </div>
-
-          <div class="card-value">
-            0
-          </div>
-
-        </div>
-
-
-        <div class="card">
-
-          <div class="card-title">
-            Productos
-          </div>
-
-          <div class="card-value">
-            0
-          </div>
-
-        </div>
-
-
-        <div class="card">
-
-          <div class="card-title">
-            Clientes
-          </div>
-
-          <div class="card-value">
-            0
-          </div>
-
-        </div>
-
-      </section>
-
-
-      <!-- PEDIDOS -->
-
-      <section class="section">
-
-        <div class="section-header">
-
-          <h2>
-            Últimos pedidos
-          </h2>
-
-          <button
-            class="button"
-            onclick="alert('Los pedidos se conectarán con Supabase.')"
-          >
-            Ver todos
-          </button>
-
-        </div>
-
-
-        <div class="table-container">
-
-          <table>
-
-            <thead>
-
-              <tr>
-                <th>Pedido</th>
-                <th>Cliente</th>
-                <th>Total</th>
-                <th>Estado</th>
-              </tr>
-
-            </thead>
-
-            <tbody>
-
-              <tr>
-
-                <td>
-                  —
-                </td>
-
-                <td>
-                  Sin pedidos todavía
-                </td>
-
-                <td>
-                  $0
-                </td>
-
-                <td>
-                  <span class="status">
-                    Sin pedidos
-                  </span>
-                </td>
-
-              </tr>
-
-            </tbody>
-
-          </table>
-
-        </div>
-
-      </section>
-
-
-      <!-- PRODUCTOS -->
-
-      <section class="section">
-
-        <div class="section-header">
-
-          <h2>
-            Productos
-          </h2>
-
-          <button
-            class="button"
-            onclick="alert('El administrador de productos se conectará con Supabase.')"
-          >
-            + Agregar producto
-          </button>
-
-        </div>
-
-        <p style="color:#888;">
-          Aquí aparecerán los productos almacenados
-          en Supabase.
-        </p>
-
-      </section>
-
+      <div
+        id="login-message"
+        class="message"
+      ></div>
 
     </div>
 
-  </main>
+  </div>
 
-</div>
-<script>
-  const loginScreen = document.getElementById("login-screen");
-  const loginButton = document.getElementById("login-button");
-  const loginMessage = document.getElementById("login-message");
 
-  async function checkAdminSession() {
-    const {
-      data: { session }
-    } = await supabaseClient.auth.getSession();
+  <!-- =====================================================
+       APPLICATION
+  ====================================================== -->
 
-    if (!session) {
-      loginScreen.style.display = "flex";
-      return;
-    }
+  <div id="app">
 
-    const { data: profile, error } = await supabaseClient
-      .from("profiles")
-      .select("role")
-      .eq("id", session.user.id)
-      .single();
+    <aside class="sidebar">
 
-    if (error || !profile || profile.role !== "admin") {
-      await supabaseClient.auth.signOut();
-      loginScreen.style.display = "flex";
-      loginMessage.textContent = "No tienes permisos de administrador.";
-      return;
-    }
+      <div class="brand">
+        OFERTAS PREMIUM
+      </div>
 
-    loginScreen.style.display = "none";
-  }
+      <nav class="menu">
 
-  loginButton.addEventListener("click", async () => {
-    loginMessage.textContent = "";
+        <button
+          class="menu-button active"
+          data-page="dashboard"
+        >
+          📊 Dashboard
+        </button>
 
-    const email = document
-      .getElementById("admin-email")
-      .value
-      .trim();
+        <button
+          class="menu-button"
+          data-page="products"
+        >
+          📦 Productos
+        </button>
 
-    const password = document
-      .getElementById("admin-password")
-      .value;
+        <button
+          class="menu-button"
+          data-page="categories"
+        >
+          🏷️ Categorías
+        </button>
 
-    if (!email || !password) {
-      loginMessage.textContent =
-        "Escribe tu correo y contraseña.";
-      return;
-    }
+        <button
+          class="menu-button"
+          data-page="orders"
+        >
+          🛒 Pedidos
+        </button>
 
-    loginButton.disabled = true;
-    loginButton.textContent = "Entrando...";
+        <button
+          class="menu-button"
+          data-page="customers"
+        >
+          👤 Clientes
+        </button>
 
-    const { data, error } =
-      await supabaseClient.auth.signInWithPassword({
-        email,
-        password
-      });
+        <button
+          class="menu-button"
+          data-page="shipments"
+        >
+          🚚 Envíos
+        </button>
 
-    if (error) {
-      loginMessage.textContent =
-        "Correo o contraseña incorrectos.";
-      loginButton.disabled = false;
-      loginButton.textContent = "Entrar al panel";
-      return;
-    }
+        <button
+          class="menu-button"
+          data-page="promotions"
+        >
+          🎟️ Promociones
+        </button>
 
-    const { data: profile, error: profileError } =
-      await supabaseClient
-        .from("profiles")
-        .select("role")
-        .eq("id", data.user.id)
-        .single();
+        <button
+          class="menu-button"
+          data-page="reviews"
+        >
+          ⭐ Reseñas
+        </button>
 
-    if (
-      profileError ||
-      !profile ||
-      profile.role !== "admin"
-    ) {
-      await supabaseClient.auth.signOut();
+        <button
+          class="menu-button"
+          data-page="analytics"
+        >
+          📈 Estadísticas
+        </button>
 
-      loginMessage.textContent =
-        "Tu cuenta no tiene permisos de administrador.";
+        <button
+          class="menu-button"
+          data-page="settings"
+        >
+          ⚙️ Configuración
+        </button>
 
-      loginButton.disabled = false;
-      loginButton.textContent = "Entrar al panel";
-      return;
-    }
+        <button
+          id="logout-button"
+          class="menu-button logout-button"
+          type="button"
+        >
+          🚪 Cerrar sesión
+        </button>
 
-    loginScreen.style.display = "none";
+      </nav>
 
-    loginButton.disabled = false;
-    loginButton.textContent = "Entrar al panel";
-  });
+    </aside>
 
-  checkAdminSession();
-</script>
-</body>
-  </html>
+
+    <main class="main">
+
+      <header class="topbar">
+
+        <h1 id="page-title">
+          Dashboard
+        </h1>
+
+        <div
+          id="admin-email"
+          class="admin-email"
+        ></div>
+
+      </header>
+
+
+      <div class="content">
+
+        <!-- =================================================
+             DASHBOARD
+        ================================================== -->
+
+        <section
+          id="page-dashboard"
+          class="page active"
+        >
+
+          <div class="cards">
+
+            <div class="card">
+              <div class="card-label">
+                Productos
+              </div>
+
+              <div
+                id="dashboard-products"
+                class="card-value"
+              >
+                0
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-label">
+                Pedidos
+              </div>
+
+              <div
+                id="dashboard-orders"
+                class="card-value"
+              >
+                0
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-label">
+                Clientes
+              </div>
+
+              <div
+                id="dashboard-customers"
+                class="card-value"
+              >
+                0
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-label">
+                Categorías
+              </div>
+
+              <div
+                id="dashboard-categories"
+                class="card-value"
+              >
+                0
+              </div>
+            </div>
+
+          </div>
+
+
+          <div class="panel">
+
+            <div class="panel-header">
+              <h2>
+                Estado de la tienda
+              </h2>
+            </div>
+
+            <div class="panel-body">
+
+              <p style="color:#aaa;">
+                Panel V4 conectado a Supabase.
+              </p>
+
+              <p
+                id="connection-status"
+                style="
+                  margin-top:10px;
+                  color:#d4af37;
+                "
+              >
+                Comprobando conexión...
+              </p>
+
+            </div>
+
+          </div>
+
+        </section>
+
+
+        <!-- =================================================
+             PRODUCTS
+        ================================================== -->
+
+        <section
+          id="page-products"
+          class="page"
+        >
+
+          <div class="panel">
+
+            <div class="panel-header">
+
+              <h2>
+                Productos
+              </h2>
+
+              <button
+                id="new-product-button"
+                class="button button-primary"
+                type="button"
+              >
+                + Nuevo producto
+              </button>
+
+            </div>
+
+            <div class="panel-body">
+
+              <div class="toolbar">
+
+                <input
+                  id="product-search"
+                  class="search"
+                  type="search"
+                  placeholder="Buscar producto..."
+                >
+
+                <button
+                  id="refresh-products"
+                  class="button button-secondary"
+                  type="button"
+                >
+                  🔄 Actualizar
+                </button>
+
+              </div>
+
+
+              <!-- FORM -->
+
+              <div
+                id="product-form"
+                class="panel"
+                style="background:#0f0f0f;"
+              >
+
+                <div class="panel-header">
+
+                  <h2 id="product-form-title">
+                    Nuevo producto
+                  </h2>
+
+                </div>
+
+                <div class="panel-body">
+
+                  <div class="form-grid">
+
+                    <div class="field">
+                      <label for="product-name">
+                        Nombre
+                      </label>
+
+                      <input
+                        id="product-name"
+                        type="text"
+                        placeholder="Nombre del producto"
+                      >
+                    </div>
+
+
+                    <div class="field">
+                      <label for="product-price">
+                        Precio
+                      </label>
+
+                      <input
+                        id="product-price"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        placeholder="0.00"
+                      >
+                    </div>
+
+
+                    <div class="field">
+                      <label for="product-stock">
+                        Stock
+                      </label>
+
+                      <input
+                        id="product-stock"
+                        type="number"
+                        step="1"
+                        min="0"
+                        placeholder="0"
+                      >
+                    </div>
+
+
+                    <div class="field">
+                      <label for="product-category">
+                        Categoría
+                      </label>
+
+                      <select id="product-category">
+
+                        <option value="">
+                          Sin categoría
+                        </option>
+
+                      </select>
+                    </div>
+
+
+                    <div class="field full">
+
+                      <label for="product-description">
+                        Descripción
+                      </label>
+
+                      <textarea
+                        id="product-description"
+                        placeholder="Descripción del producto"
+                      ></textarea>
+
+                    </div>
+
+
+                    <div class="field full">
+
+                      <label for="product-image">
+                        Imagen principal
+                      </label>
+
+                      <input
+                        id="product-image"
+                        type="url"
+                        placeholder="https://..."
+                      >
+
+                    </div>
+
+                  </div>
+
+
+                  <label class="checkbox-row">
+
+                    <input
+                      id="product-active"
+                      type="checkbox"
+                      checked
+                    >
+
+                    Producto activo
+
+                  </label>
+
+
+                  <div class="form-actions">
+
+                    <button
+                      id="save-product"
+                      class="button button-primary"
+                      type="button"
+                    >
+                      Guardar producto
+                    </button>
+
+                    <button
+                      id="cancel-product"
+                      class="button button-secondary"
+                      type="button"
+                    >
+                      Cancelar
+                    </button>
+
+                  </div>
+
+                  <div
+                    id="product-form-message"
+                    class="message"
+                  ></div>
+
+                </div>
+
+              </div>
+
+
+  
